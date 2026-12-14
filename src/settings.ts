@@ -46,7 +46,7 @@ export class EncoreSettingTab extends PluginSettingTab {
 			},
 			{
 				name: "Show background sound",
-				desc: "Start with the rows the catalog marks as functional (white noise, sleep music) in the list.",
+				desc: "List the rows the catalog marks as functional (white noise, sleep music) too.",
 				render: (setting) => {
 					setting.addToggle((toggle) =>
 						toggle.setValue(settings.showFunctional).onChange(async (value) => {

@@ -14,7 +14,7 @@ A music library for Obsidian. Every track you like in one fast list, with your o
 - **Rate with one click.** Click a star; click the same star again to clear it. Right-click a track to add a note.
 - **Your ratings are yours.** They go into a second CSV that only ever grows: one line per rating, with its date. The catalog is never written, so a fresh export cannot overwrite what you think of a song.
 - **Back into Spotify.** Copy the Spotify links of the list on screen and paste them into a playlist in the Spotify desktop app. Or open a single track in Spotify from its menu.
-- **Background sound stays out of the way.** Rows the catalog marks as functional (white noise, sleep music) are hidden until you ask for them.
+- **Background sound stays out of the way.** Rows the catalog marks as functional (white noise, sleep music) are hidden unless you turn them on in the settings.
 
 ## Use
 

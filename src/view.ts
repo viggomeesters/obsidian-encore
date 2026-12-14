@@ -151,15 +151,6 @@ export class LibraryView extends ItemView {
 		const rating = this.select(bar, "Rating", (value) => (this.filter.rating = toRatingFilter(value)));
 		for (const option of RATING_OPTIONS) rating.createEl("option", { value: option.value, text: option.label });
 
-		const functional = bar.createEl("label", { cls: "encore-check" });
-		const box = functional.createEl("input", { type: "checkbox" });
-		box.checked = this.filter.showFunctional;
-		functional.createSpan({ text: "Background sound" });
-		box.addEventListener("change", () => {
-			this.filter.showFunctional = box.checked;
-			this.apply(true);
-		});
-
 		const copy = bar.createEl("button", {
 			cls: "clickable-icon encore-copy",
 			attr: { "aria-label": "Copy Spotify links of this list" },
@@ -234,9 +225,10 @@ export class LibraryView extends ItemView {
 		return kept;
 	}
 
-	/** Called when the files changed: new menus, then the list. */
+	/** Called when the files or the settings changed: new menus, then the list. */
 	refresh(): void {
 		if (!this.scrollerEl) return;
+		this.filter.showFunctional = this.plugin.settings.showFunctional;
 		const found = facets(this.plugin.tracks);
 		this.filter.period = this.fill(this.periodEl, "Any time", found.periods, this.filter.period);
 		this.filter.source = this.fill(this.sourceEl, "Any source", found.sources, this.filter.source);
