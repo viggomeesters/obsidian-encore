@@ -21,4 +21,4 @@ There is no hosted CI for now: a pull request merges on a green local run of `./
 
 ## Data
 
-Never commit your own listening history. Tests, fixtures and screenshots use made-up artists and titles only.
+Never commit your own listening history. Tests, fixtures and screenshots use made-up artists and titles only. The screenshots are made from `test/fixtures/`; see [docs/screenshots.md](docs/screenshots.md).

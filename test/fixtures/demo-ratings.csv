@@ -1,0 +1,15 @@
+date,id,rating,note
+2026-10-03,spotify:track:demo000000000000000001,5,"The bridge, every time"
+2026-10-03,spotify:track:demo000000000000000002,4,
+2026-10-05,spotify:track:demo000000000000000003,5,
+2026-10-05,spotify:track:demo000000000000000004,3,
+2026-10-11,spotify:track:demo000000000000000005,4,
+2026-10-11,spotify:track:demo000000000000000007,4,
+2026-10-19,spotify:track:demo000000000000000008,2,
+2026-10-19,spotify:track:demo000000000000000010,5,
+2026-11-02,spotify:track:demo000000000000000011,3,"Better live"
+2026-11-02,spotify:track:demo000000000000000012,4,
+2026-11-09,legacy:demo0001,5,
+2026-11-09,legacy:demo0002,4,"Good for long drives"
+2026-11-16,spotify:track:demo000000000000000013,3,
+2026-11-23,spotify:track:demo000000000000000004,4,"Grew on me"

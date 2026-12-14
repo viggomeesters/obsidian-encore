@@ -4,6 +4,8 @@ A music library for Obsidian. Every track you like in one fast list, with your o
 
 > Version 0.1.0, not released yet. Tested on desktop (Linux).
 
+![The library: a list of tracks with search, filters and star ratings](docs/images/library-light.png)
+
 ## What it does
 
 - **One list of tracks.** Title, artist, album, year, when you listened to it, length and your rating. Sort by any column.
