@@ -5,12 +5,18 @@ export interface EncoreSettings {
 	verdictPath: string;
 	/** List background sound (rows marked functional) too. */
 	showFunctional: boolean;
+	/** Play in a Spotify player inside the library instead of the Spotify app. */
+	playInside: boolean;
+	/** Look up album covers at Spotify and show them. */
+	covers: boolean;
 }
 
 export const DEFAULT_SETTINGS: EncoreSettings = {
 	catalogPath: "Encore/catalog.csv",
 	verdictPath: "Encore/ratings.csv",
 	showFunctional: false,
+	playInside: false,
+	covers: false,
 };
 
 export function normalizeSettings(data: unknown): EncoreSettings {
@@ -21,5 +27,7 @@ export function normalizeSettings(data: unknown): EncoreSettings {
 		catalogPath: path(raw.catalogPath, DEFAULT_SETTINGS.catalogPath),
 		verdictPath: path(raw.verdictPath, DEFAULT_SETTINGS.verdictPath),
 		showFunctional: raw.showFunctional === true,
+		playInside: raw.playInside === true,
+		covers: raw.covers === true,
 	};
 }

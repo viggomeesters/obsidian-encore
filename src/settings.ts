@@ -33,6 +33,14 @@ export class EncoreSettingTab extends PluginSettingTab {
 					}),
 			);
 		};
+		const toggleRow = (key: "playInside" | "covers") => (setting: Setting): void => {
+			setting.addToggle((toggle) =>
+				toggle.setValue(settings[key]).onChange(async (value) => {
+					settings[key] = value;
+					await this.plugin.saveSettings();
+				}),
+			);
+		};
 		return [
 			{
 				name: "Catalog file",
@@ -55,6 +63,16 @@ export class EncoreSettingTab extends PluginSettingTab {
 						}),
 					);
 				},
+			},
+			{
+				name: "Play in Encore",
+				desc: "Off: the play button opens the track in the Spotify app. On: it plays in a Spotify player at the bottom of the library. That player is loaded from Spotify over the internet, and Spotify sees which track you play; without a Spotify login in it you hear a preview.",
+				render: toggleRow("playInside"),
+			},
+			{
+				name: "Album covers",
+				desc: "Looks up the cover of each track on screen at Spotify, once, and shows the images from Spotify's servers. Only the addresses are kept, in the plugin's folder. Off: Encore makes no network requests for covers.",
+				render: toggleRow("covers"),
 			},
 		];
 	}

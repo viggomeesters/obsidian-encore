@@ -57,7 +57,7 @@
 
 .encore-row {
 	display: grid;
-	grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.5fr) minmax(0, 1.5fr) 3.5em 6.5em 4.5em 7em;
+	grid-template-columns: 2.2em minmax(0, 2.2fr) minmax(0, 1.5fr) minmax(0, 1.5fr) 3.5em 6.5em 4.5em 7em;
 	align-items: center;
 	gap: var(--size-4-3);
 	height: var(--encore-row);
@@ -195,9 +195,251 @@
 	resize: vertical;
 }
 
+/* Modes: list, covers, overview. */
+
+.encore-modes {
+	display: inline-flex;
+	gap: var(--size-2-1);
+}
+
+.encore-mode.is-active {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+/* Play button, with the cover behind it when covers are on. */
+
+.encore-c-play {
+	display: flex;
+	align-items: center;
+}
+
+.encore-play {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.1em;
+	height: 2.1em;
+	overflow: hidden;
+	border-radius: var(--radius-s);
+	color: var(--text-faint);
+	cursor: pointer;
+	--icon-size: var(--icon-s);
+}
+
+.encore-play img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.encore-play-icon {
+	position: relative;
+	display: inline-flex;
+}
+
+.encore-play.has-cover .encore-play-icon {
+	opacity: 0;
+	color: var(--text-on-accent);
+}
+
+.encore-row:hover .encore-play,
+.encore-play:focus-visible,
+.encore-row.is-playing .encore-play {
+	color: var(--interactive-accent);
+}
+
+.encore-row:hover .encore-play.has-cover img,
+.encore-row.is-playing .encore-play.has-cover img {
+	filter: brightness(0.55);
+}
+
+.encore-row:hover .encore-play.has-cover .encore-play-icon,
+.encore-row.is-playing .encore-play.has-cover .encore-play-icon {
+	opacity: 1;
+}
+
+.encore-row.is-playing .encore-title-text {
+	color: var(--text-accent);
+}
+
+/* The Spotify player. */
+
+.encore-player {
+	display: flex;
+	flex: none;
+	align-items: flex-start;
+	gap: var(--size-2-2);
+}
+
+.encore-frame {
+	flex: 1 1 auto;
+	height: 80px;
+	border: 0;
+	border-radius: var(--radius-m);
+}
+
+/* The cover wall. */
+
+.encore-wall {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.encore-wall-sizer {
+	position: relative;
+	height: calc(var(--encore-wall-total, 0) * var(--encore-wall-row, 0px));
+}
+
+.encore-wall-rows {
+	position: absolute;
+	inset-inline: 0;
+	top: 0;
+	display: grid;
+	grid-template-columns: repeat(var(--encore-columns, 4), minmax(0, 1fr));
+	grid-auto-rows: calc(var(--encore-wall-row, 0px) - 16px);
+	gap: 16px;
+	transform: translateY(calc(var(--encore-wall-first, 0) * var(--encore-wall-row, 0px)));
+}
+
+.encore-tile {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	cursor: pointer;
+}
+
+.encore-cover {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+	color: var(--text-faint);
+	--icon-size: var(--icon-xl);
+}
+
+.encore-cover img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.encore-tile:hover .encore-cover,
+.encore-tile:focus-visible .encore-cover {
+	outline: 2px solid var(--interactive-accent);
+}
+
+.encore-tile-title,
+.encore-tile-sub {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.encore-tile-title {
+	margin-top: var(--size-4-2);
+	font-weight: var(--font-semibold);
+}
+
+.encore-tile-sub {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+/* The overview: figures and bar lists. */
+
+.encore-overview {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.encore-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(8em, 1fr));
+	gap: var(--size-4-3);
+	margin-bottom: var(--size-4-6);
+}
+
+.encore-stat {
+	padding: var(--size-4-3) var(--size-4-4);
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+}
+
+.encore-stat-value {
+	font-size: var(--font-ui-larger);
+	font-weight: var(--font-semibold);
+	font-variant-numeric: tabular-nums;
+}
+
+.encore-stat-label {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.encore-charts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr));
+	gap: var(--size-4-6) var(--size-4-8);
+	align-items: start;
+}
+
+.encore-chart-title {
+	margin: 0 0 var(--size-4-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+}
+
+.encore-bar-row {
+	display: grid;
+	grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.5em;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: var(--size-2-2) var(--size-2-3);
+	border-radius: var(--radius-s);
+	font-size: var(--font-ui-small);
+}
+
+.encore-bar-row.is-clickable {
+	cursor: pointer;
+}
+
+.encore-bar-row.is-clickable:hover,
+.encore-bar-row.is-clickable:focus-visible {
+	background: var(--background-modifier-hover);
+}
+
+.encore-bar-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.encore-bar-fill {
+	width: max(calc(var(--encore-share, 0) * 100%), 3px);
+	height: 8px;
+	border-radius: 0 4px 4px 0;
+	background: var(--interactive-accent);
+}
+
+.encore-bar-value {
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
 @container (max-width: 900px) {
 	.encore-row {
-		grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) 6.5em 7em;
+		grid-template-columns: 2.2em minmax(0, 2fr) minmax(0, 1.4fr) 6.5em 7em;
 	}
 
 	.encore-c-album,
@@ -209,7 +451,7 @@
 
 @container (max-width: 560px) {
 	.encore-row {
-		grid-template-columns: minmax(0, 1fr) 7em;
+		grid-template-columns: 2.2em minmax(0, 1fr) 7em;
 	}
 
 	.encore-c-artist,

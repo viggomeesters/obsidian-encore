@@ -1,6 +1,6 @@
 # Encore
 
-A music library for Obsidian. Every track you like in one fast list, with your own ratings and notes, read from plain CSV files you own. No audio, no account, no network.
+A music library for Obsidian. Every track you like in one fast list, with your own ratings and notes, read from plain CSV files you own. No audio files, no account, and no network unless you turn on the player or the covers.
 
 > Version 0.1.0, not released yet. Tested on desktop (Linux).
 
@@ -11,6 +11,8 @@ A music library for Obsidian. Every track you like in one fast list, with your o
 - **One list of tracks.** Title, artist, album, year, when you listened to it, length and your rating. Sort by any column.
 - **Fast at any size.** Only the rows on screen are drawn, so four thousand tracks scroll like forty.
 - **Search and filter.** Type a few words to search title, artist, album and playlist, without minding accents. Filter by the time you listened, the source, the kind (track, mix, clip) and your rating.
+- **Three ways to look.** The list, a wall of album covers, and an overview with your figures: artists with the most tracks, when you listened, your ratings, release decades and genres. Click a cover, an artist, a period or a genre and the list narrows to it.
+- **Listen.** The play button on a row opens the track in the Spotify app, or plays it in a Spotify player inside Encore when you turn that on. A track that is not on Spotify opens a search on YouTube. Double-click a row does the same.
 - **Rate with one click.** Click a star; click the same star again to clear it. Right-click a track to add a note.
 - **Your ratings are yours.** They go into a second CSV that only ever grows: one line per rating, with its date. The catalog is never written, so a fresh export cannot overwrite what you think of a song.
 - **Back into Spotify.** Copy the Spotify links of the list on screen and paste them into a playlist in the Spotify desktop app. Or open a single track in Spotify from its menu.
@@ -64,7 +66,12 @@ Every line is a full verdict; the last line for a track counts. An empty rating 
 
 ## Privacy and access
 
-Encore makes no network requests and collects nothing. It reads the two files you point it at and writes only the ratings file. *Open in Spotify* hands a link to your system, which opens it in the Spotify app or your browser.
+Encore collects nothing and, as installed, makes no network requests. It reads the two files you point it at and writes only the ratings file and, with covers on, a small file of cover addresses in its own plugin folder. Playing a track, *Open in Spotify* and the YouTube search hand a link to your system, which opens the Spotify app or your browser.
+
+Two settings use the internet, both off until you turn them on:
+
+- **Play in Encore** shows Spotify's own player (`open.spotify.com/embed`) at the bottom of the library. Spotify then sees which track you play. Without a Spotify login in that player you hear a preview.
+- **Album covers** asks Spotify's public address `open.spotify.com/oembed` for the cover of each album on screen, once per album and artist, and shows the images from Spotify's image servers. No account or key is used. Only the image addresses are kept (`covers.json` in the plugin folder), not the images.
 
 ## Install
 
