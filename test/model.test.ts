@@ -3,8 +3,15 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { csvLine, parseCsv } from "../src/csv.ts";
 import {
+	albums,
 	appendVerdict,
 	applyVerdicts,
+	coverKey,
+	coverUrl,
+	spotifyEmbedUrl,
+	spotifySearchUri,
+	summarize,
+	youtubeSearchUrl,
 	facets,
 	filterTracks,
 	formatDuration,
@@ -162,4 +169,82 @@ test("the made-up catalog of the screenshots reads as a library", () => {
 	assert.equal(filterTracks(tracks, NO_FILTER).length, 16);
 	assert.equal(tracks.filter((track) => track.rating > 0).length, 13);
 	assert.equal(tracks.find((track) => track.title === "Tin Roof Telegram")?.rating, 4);
+});
+
+test("play: the player address, and searches for a track without a Spotify link", () => {
+	const [first, second] = readCatalog(CATALOG);
+	assert.equal(spotifyEmbedUrl(first.uri), "https://open.spotify.com/embed/track/aaa111");
+	assert.equal(spotifyEmbedUrl(second.uri), "");
+	assert.equal(youtubeSearchUrl(second), "https://www.youtube.com/results?search_query=Ion%20Vale%20Paper%20Comet");
+	assert.equal(spotifySearchUri(second), "spotify:search:Ion%20Vale%20Paper%20Comet");
+});
+
+test("covers: tracks of an album share one, and the address at another size", () => {
+	const tracks = readCatalog(
+		"Track URI,Track Name,Album Name,Artist Name(s)\n" +
+			"spotify:track:a1,One,Tidewater,Mara Voss;The Lanterns\n" +
+			"spotify:track:a2,Two,Tidewater,Mara Voss\n" +
+			"spotify:track:a3,Three,Tidewater,Ion Vale\n" +
+			"spotify:track:a4,Loose,,Ion Vale\n",
+	);
+	assert.equal(coverKey(tracks[0]), coverKey(tracks[1]));
+	assert.notEqual(coverKey(tracks[0]), coverKey(tracks[2]));
+	assert.equal(coverKey(tracks[3]), "spotify:track:a4");
+	const url = "https://image-cdn.example/image/ab67616d00001e02255e131abc1410833be95a2c";
+	assert.equal(coverUrl(url, 64), "https://image-cdn.example/image/ab67616d00004851255e131abc1410833be95a2c");
+	assert.equal(coverUrl(url, 640), "https://image-cdn.example/image/ab67616d0000b273255e131abc1410833be95a2c");
+	assert.equal(coverUrl("https://other.example/x.jpg", 64), "https://other.example/x.jpg");
+
+	tracks[0].rating = 4;
+	tracks[1].rating = 5;
+	const grouped = albums(tracks);
+	assert.deepEqual(
+		grouped.map((album) => [album.title, album.artist, album.tracks.length, album.rating]),
+		[
+			["Tidewater", "Mara Voss", 2, 4.5],
+			["Tidewater", "Ion Vale", 1, 0],
+			["Loose", "Ion Vale", 1, 0],
+		],
+	);
+});
+
+test("overview: figures and bar lists of a list of tracks", () => {
+	const tracks = readCatalog(
+		"Track URI,Track Name,Artist Name(s),Release Date,Duration (ms),Genres,period\n" +
+			'spotify:track:a1,One,Mara Voss;Ion Vale,1998-01-01,1800000,"deep house,ambient",before 2016\n' +
+			"spotify:track:a2,Two,Mara Voss,2004,1800000,ambient,2019\n" +
+			"spotify:track:a3,Three,Ion Vale,2006,3600000,,2019\n" +
+			"spotify:track:a4,Four,Mara Voss,,0,,2017\n",
+	);
+	tracks[0].rating = 5;
+	tracks[1].rating = 2;
+	const summary = summarize(tracks);
+	assert.equal(summary.tracks, 4);
+	assert.equal(summary.artists, 2);
+	assert.equal(summary.hours, 2);
+	assert.equal(summary.rated, 2);
+	assert.equal(summary.averageRating, 3.5);
+	assert.deepEqual(summary.topArtists, [
+		{ label: "Mara Voss", value: 3 },
+		{ label: "Ion Vale", value: 2 },
+	]);
+	assert.deepEqual(summary.topGenres, [
+		{ label: "ambient", value: 2 },
+		{ label: "deep house", value: 1 },
+	]);
+	assert.deepEqual(summary.periods, [
+		{ label: "before 2016", value: 1 },
+		{ label: "2017", value: 1 },
+		{ label: "2019", value: 2 },
+	]);
+	assert.deepEqual(summary.decades, [
+		{ label: "1990s", value: 1 },
+		{ label: "2000s", value: 2 },
+	]);
+	assert.deepEqual(
+		summary.ratings.map((bar) => bar.value),
+		[1, 0, 0, 1, 0, 2],
+	);
+	assert.equal(filterTracks(tracks, { ...NO_FILTER, text: "deep house" }).length, 1);
+	assert.equal(summarize([]).averageRating, 0);
 });

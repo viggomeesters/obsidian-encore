@@ -8,6 +8,7 @@ import {
 	spotifyUriList,
 	type Track,
 } from "./model.ts";
+import { CoverStore } from "./covers.ts";
 import { EncoreSettingTab } from "./settings.ts";
 import { LIBRARY_VIEW, LibraryView } from "./view.ts";
 
@@ -21,6 +22,22 @@ export default class Encore extends Plugin {
 	/** False until the files were read for the first time. */
 	loaded = false;
 
+	/** Cover addresses; asked for only while the covers setting is on. */
+	readonly covers = new CoverStore(
+		this,
+		() => this.settings.covers,
+		() => this.coversFound(),
+	);
+	private readonly coversFound = debounce(
+		() => {
+			for (const leaf of this.app.workspace.getLeavesOfType(LIBRARY_VIEW)) {
+				if (leaf.view instanceof LibraryView) leaf.view.repaint();
+			}
+		},
+		400,
+		false,
+	);
+
 	/** Saves run one after the other, so two quick ratings cannot collide. */
 	private saving: Promise<void> = Promise.resolve();
 	/** When this plugin last wrote the ratings file; that change needs no reload. */
@@ -29,6 +46,7 @@ export default class Encore extends Plugin {
 
 	async onload(): Promise<void> {
 		this.settings = normalizeSettings(await this.loadData());
+		await this.covers.load();
 		this.registerView(LIBRARY_VIEW, (leaf) => new LibraryView(leaf, this));
 		this.addRibbonIcon("music", "Open music library", () => void this.openLibrary());
 		this.addCommand({
@@ -59,6 +77,10 @@ export default class Encore extends Plugin {
 		this.registerEvent(this.app.vault.on("delete", watch));
 		this.registerEvent(this.app.vault.on("rename", watch));
 		this.app.workspace.onLayoutReady(() => void this.reload());
+	}
+
+	onunload(): void {
+		this.covers.flush();
 	}
 
 	catalogPath(): string {

@@ -16,6 +16,7 @@ export interface Track {
 	kind: string;
 	sources: string[];
 	playlists: string[];
+	genres: string[];
 	/** When you listened to it: a year or free text such as "before 2016". */
 	period: string;
 	/** Background sound (white noise, sleep music): hidden unless asked for. */
@@ -88,6 +89,10 @@ export function readCatalog(text: string): Track[] {
 			kind: pick(record, "kind") || "track",
 			sources,
 			playlists,
+			genres: pick(record, "Genres", "genres")
+				.split(/[,;]/)
+				.map((genre) => genre.trim())
+				.filter((genre) => genre !== ""),
 			period: pick(record, "period") || (added.startsWith("1970") ? "" : added.slice(0, 4)),
 			functional: TRUE_WORDS.has(pick(record, "functional").toLowerCase()),
 			rating: 0,
@@ -98,7 +103,7 @@ export function readCatalog(text: string): Track[] {
 	}
 	const tracks = [...byId.values()];
 	for (const track of tracks) {
-		track.haystack = fold(`${track.title} ${track.artist} ${track.album} ${track.playlists.join(" ")}`);
+		track.haystack = fold(`${track.title} ${track.artist} ${track.album} ${track.playlists.join(" ")} ${track.genres.join(" ")}`);
 	}
 	return tracks;
 }
@@ -291,4 +296,148 @@ export function spotifyUriList(tracks: Track[]): string {
 		.map((track) => track.uri)
 		.filter((uri) => uri !== "")
 		.join("\n");
+}
+
+/** The address of Spotify's own player for one track, for an iframe. */
+export function spotifyEmbedUrl(uri: string): string {
+	const match = /^spotify:track:([A-Za-z0-9]+)$/.exec(uri);
+	return match ? `https://open.spotify.com/embed/track/${match[1]}` : "";
+}
+
+function searchWords(track: Track): string {
+	return [track.artist, track.title].filter((part) => part !== "").join(" ");
+}
+
+/** For a track that only exists as an old file: find it on YouTube. */
+export function youtubeSearchUrl(track: Track): string {
+	return `https://www.youtube.com/results?search_query=${encodeURIComponent(searchWords(track))}`;
+}
+
+/** Opens the search of the Spotify app. */
+export function spotifySearchUri(track: Track): string {
+	return `spotify:search:${encodeURIComponent(searchWords(track))}`;
+}
+
+/**
+ * What tracks share a cover: the album with its first artist, or the track
+ * itself when the catalog names no album.
+ */
+export function coverKey(track: Track): string {
+	if (track.album === "") return track.id;
+	return fold(`${track.album}|${track.artist.split(",")[0] ?? ""}`);
+}
+
+/** A Spotify cover address at another size: 64, 300 or 640 pixels. */
+export function coverUrl(url: string, size: 64 | 300 | 640): string {
+	const code = size === 64 ? "00004851" : size === 300 ? "00001e02" : "0000b273";
+	return url.replace(/(\/image\/ab67616d)[0-9a-f]{8}/, `$1${code}`);
+}
+
+export interface Album {
+	key: string;
+	/** The album, or the title of a track without one. */
+	title: string;
+	artist: string;
+	tracks: Track[];
+	/** Average of the rated tracks; 0 when none is rated. */
+	rating: number;
+}
+
+/** The tracks grouped by cover, in the order their first track has in the list. */
+export function albums(tracks: Track[]): Album[] {
+	const byKey = new Map<string, Album>();
+	for (const track of tracks) {
+		const key = coverKey(track);
+		const album = byKey.get(key);
+		if (album) album.tracks.push(track);
+		else {
+			byKey.set(key, {
+				key,
+				title: track.album || track.title,
+				artist: track.album === "" ? track.artist : (track.artist.split(",")[0] ?? "").trim(),
+				tracks: [track],
+				rating: 0,
+			});
+		}
+	}
+	const result = [...byKey.values()];
+	for (const album of result) {
+		const rated = album.tracks.filter((track) => track.rating > 0);
+		album.rating = rated.length === 0 ? 0 : rated.reduce((sum, track) => sum + track.rating, 0) / rated.length;
+	}
+	return result;
+}
+
+export interface Bar {
+	label: string;
+	value: number;
+}
+
+export interface Summary {
+	tracks: number;
+	artists: number;
+	hours: number;
+	rated: number;
+	/** Average of the rated tracks; 0 when none is rated. */
+	averageRating: number;
+	topArtists: Bar[];
+	topGenres: Bar[];
+	/** In time order. */
+	periods: Bar[];
+	/** Release decades in time order, such as "1990s". */
+	decades: Bar[];
+	/** Five stars first, "Not rated" last. */
+	ratings: Bar[];
+}
+
+function top(counts: Map<string, number>, limit: number): Bar[] {
+	return [...counts.entries()]
+		.map(([label, value]) => ({ label, value }))
+		.sort((a, b) => b.value - a.value || collator.compare(a.label, b.label))
+		.slice(0, limit);
+}
+
+function bump(counts: Map<string, number>, key: string): void {
+	counts.set(key, (counts.get(key) ?? 0) + 1);
+}
+
+/** The figures of the overview, for the tracks given (the filtered list). */
+export function summarize(tracks: Track[]): Summary {
+	const artists = new Map<string, number>();
+	const genres = new Map<string, number>();
+	const periods = new Map<string, number>();
+	const decades = new Map<string, number>();
+	const stars = [0, 0, 0, 0, 0, 0];
+	let ms = 0;
+	let ratingSum = 0;
+	for (const track of tracks) {
+		for (const artist of track.artist.split(",")) {
+			if (artist.trim() !== "") bump(artists, artist.trim());
+		}
+		for (const genre of track.genres) bump(genres, genre);
+		if (track.period !== "") bump(periods, track.period);
+		if (/^\d{4}$/.test(track.year)) bump(decades, `${track.year.slice(0, 3)}0s`);
+		stars[track.rating] = (stars[track.rating] ?? 0) + 1;
+		ratingSum += track.rating;
+		ms += track.durationMs;
+	}
+	const rated = tracks.length - (stars[0] ?? 0);
+	return {
+		tracks: tracks.length,
+		artists: artists.size,
+		hours: ms / 3600000,
+		rated,
+		averageRating: rated === 0 ? 0 : ratingSum / rated,
+		topArtists: top(artists, 12),
+		topGenres: top(genres, 12),
+		periods: [...periods.entries()]
+			.map(([label, value]) => ({ label, value }))
+			.sort((a, b) => periodRank(a.label) - periodRank(b.label) || collator.compare(a.label, b.label)),
+		decades: [...decades.entries()]
+			.map(([label, value]) => ({ label, value }))
+			.sort((a, b) => collator.compare(a.label, b.label)),
+		ratings: [5, 4, 3, 2, 1].map((star) => ({ label: "★".repeat(star), value: stars[star] ?? 0 })).concat([
+			{ label: "Not rated", value: stars[0] ?? 0 },
+		]),
+	};
 }
