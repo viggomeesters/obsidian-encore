@@ -1,0 +1,18 @@
+id,Track URI,Track Name,Album Name,Artist Name(s),Release Date,Duration (ms),kind,sources,playlists,period,functional
+spotify:track:demo000000000000000001,spotify:track:demo000000000000000001,Lighthouse Arithmetic,Salt Almanac,Odile Quarrington,2021-03-12,214000,track,spotify,Liked Songs;Morning,2022,
+spotify:track:demo000000000000000002,spotify:track:demo000000000000000002,Paper Kites over Zuidhaven,Salt Almanac,Odile Quarrington,2021-03-12,187000,track,spotify,Liked Songs,2022,
+spotify:track:demo000000000000000003,spotify:track:demo000000000000000003,Slow Marigold,Greenhouse Tapes,The Velvet Ampersands,2018-09-07,243000,track,spotify,Liked Songs;Evening,2019,
+spotify:track:demo000000000000000004,spotify:track:demo000000000000000004,Tin Roof Telegram,Greenhouse Tapes,The Velvet Ampersands;Juno Okafor-Lind,2018-09-07,201000,track,spotify,Evening,2019,
+spotify:track:demo000000000000000005,spotify:track:demo000000000000000005,Borrowed Bicycles,Kleine Uren,Kasimir Blauw,2024-01-19,176000,track,spotify,Liked Songs;Morning,2024,
+spotify:track:demo000000000000000006,spotify:track:demo000000000000000006,Halfway to Wintermere,Kleine Uren,Kasimir Blauw,2024-01-19,298000,track,spotify,Liked Songs,2024,
+spotify:track:demo000000000000000007,spotify:track:demo000000000000000007,Neon Orchard,Pelican Arcade,Pelican Arcade,2016-05-27,229000,track,spotify,Deep Focus,2017,
+spotify:track:demo000000000000000008,spotify:track:demo000000000000000008,Static on the Ferry,Night Timetables,Pelican Arcade,2020-11-06,262000,track,spotify,Deep Focus;Evening,2021,
+spotify:track:demo000000000000000009,spotify:track:demo000000000000000009,Quiet Engines,Night Timetables,Pelican Arcade;Odile Quarrington,2020-11-06,235000,track,spotify,Deep Focus,2021,
+spotify:track:demo000000000000000010,spotify:track:demo000000000000000010,Postcard from Nowhere in Particular,Atlas of Small Rooms,Juno Okafor-Lind,2023-06-02,208000,track,spotify,Liked Songs,2023,
+spotify:track:demo000000000000000011,spotify:track:demo000000000000000011,Cartographer's Waltz,Atlas of Small Rooms,Juno Okafor-Lind,2023-06-02,254000,track,spotify,Liked Songs;Morning,2023,
+spotify:track:demo000000000000000012,spotify:track:demo000000000000000012,Umbrella Season,Thirteen Weathers,Tin Harbour Radio,2012-10-15,192000,track,spotify,Evening,2016,
+legacy:demo0001,,Copper Wire Lullaby,Thirteen Weathers,Tin Harbour Radio,2012,221000,track,legacy-mp3,,before 2016,
+legacy:demo0002,,Attic Sessions Vol. 2,,Kasimir Blauw,2014,3480000,mix,legacy-mp3,,before 2016,
+legacy:demo0003,,Rooftop Rehearsal,,The Velvet Ampersands,2015,412000,clip,legacy-mp3,,before 2016,
+spotify:track:demo000000000000000013,spotify:track:demo000000000000000013,The Long Way Round the Reservoir,Mile Markers,Wren & the Understudies,2019-02-22,277000,track,spotify,Liked Songs,2020,
+spotify:track:demo000000000000000014,spotify:track:demo000000000000000014,Brown Noise for Rainy Offices,Desk Weather,Soft Machinery Club,2022,600000,track,spotify,Sleep,2024,yes

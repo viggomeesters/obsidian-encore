@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { csvLine, parseCsv } from "../src/csv.ts";
 import {
@@ -151,4 +152,14 @@ test("spotify links and durations", () => {
 	assert.equal(formatDuration(201000), "3:21");
 	assert.equal(formatDuration(3600000), "1:00:00");
 	assert.equal(formatDuration(0), "");
+});
+
+test("the made-up catalog of the screenshots reads as a library", () => {
+	const read = (name: string): string => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf8");
+	const tracks = readCatalog(read("demo-catalog.csv"));
+	applyVerdicts(tracks, readVerdicts(read("demo-ratings.csv")));
+	assert.equal(tracks.length, 17);
+	assert.equal(filterTracks(tracks, NO_FILTER).length, 16);
+	assert.equal(tracks.filter((track) => track.rating > 0).length, 13);
+	assert.equal(tracks.find((track) => track.title === "Tin Roof Telegram")?.rating, 4);
 });
