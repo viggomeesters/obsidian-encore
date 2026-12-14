@@ -4,8 +4,10 @@
 //
 // Obsidian must run with --remote-debugging-port=<port>, with this plugin enabled and the
 // made-up catalog of test/fixtures/ in the vault. The script points the running plugin at that
-// catalog (in memory only), opens the library, captures it in the light theme and puts the
-// theme, the sidebars and the paths back. It writes nothing to the vault.
+// catalog (in memory only), opens a fresh library tab, captures it in the light theme, closes
+// the tab and puts the theme, the sidebars and the paths back. It writes no notes, no CSV and
+// no plugin settings; Obsidian itself saves the theme switch and the workspace as it goes.
+// Needs Node 22 or newer.
 import { writeFileSync } from "node:fs";
 
 const [port, catalog = "fixtures/encore/demo/catalog.csv", ratings = "fixtures/encore/demo/ratings.csv"] =
@@ -19,7 +21,10 @@ const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
 const page = targets.find((t) => t.type === "page" && t.url.startsWith("app://obsidian.md"));
 if (!page) throw new Error("no Obsidian window on that port");
 const ws = new WebSocket(page.webSocketDebuggerUrl);
-await new Promise((resolve) => (ws.onopen = resolve));
+await new Promise((resolve, reject) => {
+	ws.onopen = resolve;
+	ws.onerror = () => reject(new Error("could not connect to the Obsidian window"));
+});
 let id = 0;
 const send = (method, params = {}) =>
 	new Promise((resolve, reject) => {
@@ -43,25 +48,27 @@ const run = async (expression) => {
 // 1200 device pixels wide: 1000 CSS pixels at 1.2, wide enough for every column and
 // high enough for twelve whole rows.
 await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 659, deviceScaleFactor: 1.2, mobile: false });
-const before = await run(`(async () => {
-	const plugin = app.plugins.plugins["encore"];
-	if (!plugin) throw new Error("Encore is not enabled in this vault");
-	const state = {
-		theme: app.vault.getConfig("theme"),
-		left: app.workspace.leftSplit.collapsed,
-		right: app.workspace.rightSplit.collapsed,
-		settings: { ...plugin.settings },
-	};
-	plugin.settings.catalogPath = ${JSON.stringify(catalog)};
-	plugin.settings.verdictPath = ${JSON.stringify(ratings)};
-	await plugin.reload();
-	app.commands.executeCommandById("encore:open-library");
-	await sleep(300);
-	app.workspace.leftSplit.collapse();
-	app.workspace.rightSplit.collapse();
-	return state;
-})()`);
 try {
+	// What is changed is noted in the window first, so the restore below also works after a failure.
+	await run(`(async () => {
+		const plugin = app.plugins.plugins["encore"];
+		if (!plugin) throw new Error("Encore is not enabled in this vault");
+		window.encoreShot = {
+			theme: app.vault.getConfig("theme") ?? "obsidian",
+			left: app.workspace.leftSplit.collapsed,
+			right: app.workspace.rightSplit.collapsed,
+			settings: { ...plugin.settings },
+		};
+		plugin.settings.catalogPath = ${JSON.stringify(catalog)};
+		plugin.settings.verdictPath = ${JSON.stringify(ratings)};
+		await plugin.reload();
+		// A fresh view: no search text or filter, sorted by artist.
+		app.workspace.detachLeavesOfType("encore-library");
+		app.commands.executeCommandById("encore:open-library");
+		await sleep(300);
+		app.workspace.leftSplit.collapse();
+		app.workspace.rightSplit.collapse();
+	})()`);
 	for (const [file, theme] of [["library-light.png", "moonstone"]]) {
 		const clip = await run(`(async () => {
 			app.changeTheme("${theme}");
@@ -78,15 +85,21 @@ try {
 		console.log(`wrote docs/images/${file}`);
 	}
 } finally {
-	await run(`(async () => {
-		const state = ${JSON.stringify(before)};
-		const plugin = app.plugins.plugins["encore"];
-		Object.assign(plugin.settings, state.settings);
-		await plugin.reload();
-		app.changeTheme(state.theme);
-		if (!state.left) app.workspace.leftSplit.expand();
-		if (!state.right) app.workspace.rightSplit.expand();
-	})()`);
-	await send("Emulation.clearDeviceMetricsOverride");
-	ws.close();
+	try {
+		await run(`(async () => {
+			const state = window.encoreShot;
+			if (!state) return;
+			delete window.encoreShot;
+			const plugin = app.plugins.plugins["encore"];
+			Object.assign(plugin.settings, state.settings);
+			await plugin.reload();
+			app.workspace.detachLeavesOfType("encore-library");
+			app.changeTheme(state.theme);
+			if (!state.left) app.workspace.leftSplit.expand();
+			if (!state.right) app.workspace.rightSplit.expand();
+		})()`);
+	} finally {
+		await send("Emulation.clearDeviceMetricsOverride");
+		ws.close();
+	}
 }
