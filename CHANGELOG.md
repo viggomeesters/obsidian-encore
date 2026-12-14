@@ -10,4 +10,4 @@ Notable changes per version. The format follows [Keep a Changelog](https://keepa
 - Sorting by column, search without accents and filters on time listened, source, kind and rating.
 - Ratings of one to five stars and a note per track, saved as lines in a ratings CSV that only grows.
 - Copy the Spotify links of the list on screen; open a track in Spotify.
-- Rows marked functional are hidden until asked for.
+- Rows marked functional are hidden unless the setting *Show background sound* is on.

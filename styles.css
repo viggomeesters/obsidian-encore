@@ -26,14 +26,6 @@
 	min-width: 10em;
 }
 
-.encore-check {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--size-2-2);
-	color: var(--text-muted);
-	font-size: var(--font-ui-small);
-}
-
 .encore-count {
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);

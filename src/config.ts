@@ -3,7 +3,7 @@ export interface EncoreSettings {
 	catalogPath: string;
 	/** Vault path of the CSV that holds ratings and notes. */
 	verdictPath: string;
-	/** Show background sound (rows marked functional) from the start. */
+	/** List background sound (rows marked functional) too. */
 	showFunctional: boolean;
 }
 
