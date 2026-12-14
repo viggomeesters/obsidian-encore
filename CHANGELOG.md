@@ -4,6 +4,8 @@ Notable changes per version. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
 - A play button per row: opens the Spotify app, or plays in a Spotify player inside the library with the setting *Play in Encore*; a track without a Spotify link opens a YouTube search.

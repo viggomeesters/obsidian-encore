@@ -2,7 +2,7 @@
 
 A music library for Obsidian. Every track you like in one fast list, with your own ratings and notes, read from plain CSV files you own. No audio files, no account, and no network unless you turn on the player or the covers.
 
-> Version 0.1.0, not released yet. Tested on desktop (Linux).
+> Version 0.1.0, the first release. Tested on desktop (Linux).
 
 ![The library: a list of tracks with search, filters and star ratings](docs/images/library-light.png)
 
@@ -75,7 +75,7 @@ Two settings use the internet, both off until you turn them on:
 
 ## Install
 
-Not in the community catalog yet. To try it: build it (`npm ci && npm run build`) and copy `main.js`, `manifest.json` and `styles.css` to `.obsidian/plugins/encore/` in your vault.
+Not in the community catalog yet. To try it: take `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/viggomeesters/obsidian-encore/releases/latest), or build them (`npm ci && npm run build`), and copy them to `.obsidian/plugins/encore/` in your vault. Then enable Encore under **Settings → Community plugins**.
 
 ## Development
 
