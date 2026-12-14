@@ -1,0 +1,231 @@
+/* Encore: one list of tracks. Only theme variables, so every theme applies. */
+
+.encore {
+	--encore-row: 40px;
+	container-type: inline-size;
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	height: 100%;
+	overflow: hidden;
+}
+
+.encore-hidden {
+	display: none;
+}
+
+.encore-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.encore-search {
+	flex: 1 1 14em;
+	min-width: 10em;
+}
+
+.encore-check {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.encore-count {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.encore-empty {
+	padding: var(--size-4-8) var(--size-4-4);
+	color: var(--text-muted);
+	text-align: center;
+}
+
+.encore-scroller {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.encore-sizer {
+	position: relative;
+	height: calc(var(--encore-total, 0) * var(--encore-row));
+}
+
+.encore-rows {
+	position: absolute;
+	inset-inline: 0;
+	top: 0;
+	transform: translateY(calc(var(--encore-first, 0) * var(--encore-row)));
+}
+
+.encore-row {
+	display: grid;
+	grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.5fr) minmax(0, 1.5fr) 3.5em 6.5em 4.5em 7em;
+	align-items: center;
+	gap: var(--size-4-3);
+	height: var(--encore-row);
+	padding-inline: var(--size-4-2);
+	border-bottom: 1px solid var(--background-modifier-border);
+	font-size: var(--font-ui-medium);
+}
+
+.encore-rows .encore-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.encore-head {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	height: auto;
+	padding-block: var(--size-4-2);
+	background: var(--background-primary);
+	color: var(--text-muted);
+}
+
+/* The size sits on the cells: on the row it would shrink the em-wide columns. */
+.encore-head .encore-cell {
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	cursor: pointer;
+	user-select: none;
+}
+
+.encore-head .encore-cell:hover,
+.encore-head .is-sorted {
+	color: var(--text-normal);
+}
+
+.encore-head .is-sorted::after {
+	content: " ↑";
+}
+
+.encore-head .is-sorted.is-descending::after {
+	content: " ↓";
+}
+
+.encore-cell {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.encore-c-artist,
+.encore-c-album,
+.encore-c-year,
+.encore-c-period,
+.encore-c-length {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.encore-c-year,
+.encore-c-length {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
+.encore-title {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-3);
+	min-width: 0;
+}
+
+.encore-title-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.encore-sub {
+	display: none;
+	overflow: hidden;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	text-overflow: ellipsis;
+}
+
+.encore-tag {
+	flex: none;
+	padding: 0 var(--size-2-3);
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-border);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.encore-note {
+	display: inline-flex;
+	flex: none;
+	color: var(--text-faint);
+	--icon-size: var(--icon-xs);
+}
+
+.encore-row.is-functional .encore-title-text {
+	color: var(--text-muted);
+}
+
+.encore-stars {
+	display: flex;
+	overflow: visible;
+}
+
+.encore-star {
+	padding-inline: 1px;
+	color: var(--background-modifier-border-hover);
+	font-size: 1.15em;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.encore-star.is-on {
+	color: var(--interactive-accent);
+}
+
+.encore-star:focus-visible {
+	border-radius: var(--radius-s);
+	outline: 2px solid var(--interactive-accent);
+}
+
+.encore-star:hover {
+	color: var(--text-accent-hover);
+}
+
+.encore-note-input {
+	width: 100%;
+	resize: vertical;
+}
+
+@container (max-width: 900px) {
+	.encore-row {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) 6.5em 7em;
+	}
+
+	.encore-c-album,
+	.encore-c-year,
+	.encore-c-length {
+		display: none;
+	}
+}
+
+@container (max-width: 560px) {
+	.encore-row {
+		grid-template-columns: minmax(0, 1fr) 7em;
+	}
+
+	.encore-c-artist,
+	.encore-c-period {
+		display: none;
+	}
+
+	.encore-rows .encore-sub {
+		display: block;
+	}
+}
