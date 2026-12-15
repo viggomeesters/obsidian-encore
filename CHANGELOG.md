@@ -4,6 +4,16 @@ Notable changes per version. The format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-15
+
+### Changed
+
+- The README gives the community catalog as the way to install; installing by hand stays as the alternative.
+
+### Fixed
+
+- The warnings of the community review: the date of a rating no longer goes through `moment`, and the sort of the filter values calls the collator on its object. Nothing changes in use.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

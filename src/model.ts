@@ -270,9 +270,17 @@ export function facets(tracks: Track[]): Facets {
 	}
 	return {
 		periods: [...periods].sort((a, b) => periodRank(a) - periodRank(b) || collator.compare(a, b)),
-		sources: [...sources].sort(collator.compare),
-		kinds: [...kinds].sort(collator.compare),
+		sources: [...sources].sort((a, b) => collator.compare(a, b)),
+		kinds: [...kinds].sort((a, b) => collator.compare(a, b)),
 	};
+}
+
+/** The day in local time as YYYY-MM-DD, in Latin digits whatever the language of the app. */
+export function isoDate(date: Date): string {
+	const year = String(date.getFullYear()).padStart(4, "0");
+	const month = String(date.getMonth() + 1).padStart(2, "0");
+	const day = String(date.getDate()).padStart(2, "0");
+	return `${year}-${month}-${day}`;
 }
 
 export function formatDuration(ms: number): string {
