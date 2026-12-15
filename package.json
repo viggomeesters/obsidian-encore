@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-encore",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"private": true,
 	"description": "A music library: every track you like in one fast list with your own ratings and notes, read from plain CSV files such as a Spotify playlist export.",
 	"license": "MIT",

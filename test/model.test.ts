@@ -15,6 +15,7 @@ import {
 	facets,
 	filterTracks,
 	formatDuration,
+	isoDate,
 	NO_FILTER,
 	periodRank,
 	readCatalog,
@@ -159,6 +160,11 @@ test("spotify links and durations", () => {
 	assert.equal(formatDuration(201000), "3:21");
 	assert.equal(formatDuration(3600000), "1:00:00");
 	assert.equal(formatDuration(0), "");
+});
+
+test("the date of a rating is the local day, zero-padded", () => {
+	assert.equal(isoDate(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
+	assert.equal(isoDate(new Date(2026, 11, 15, 0, 0)), "2026-12-15");
 });
 
 test("the made-up catalog of the screenshots reads as a library", () => {

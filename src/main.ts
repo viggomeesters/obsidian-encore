@@ -1,8 +1,9 @@
-import { debounce, moment, normalizePath, Notice, Plugin, TFile, type TAbstractFile } from "obsidian";
+import { debounce, normalizePath, Notice, Plugin, TFile, type TAbstractFile } from "obsidian";
 import { normalizeSettings, type EncoreSettings } from "./config.ts";
 import {
 	appendVerdict,
 	applyVerdicts,
+	isoDate,
 	readCatalog,
 	readVerdicts,
 	spotifyUriList,
@@ -131,8 +132,7 @@ export default class Encore extends Plugin {
 	}
 
 	private async writeVerdict(track: Track, rating: number, note: string): Promise<void> {
-		// Latin digits whatever the language of the app.
-		const verdict = { date: moment().locale("en").format("YYYY-MM-DD"), id: track.id, rating, note };
+		const verdict = { date: isoDate(new Date()), id: track.id, rating, note };
 		const path = this.verdictPath();
 		if (path === this.catalogPath()) {
 			new Notice("The ratings file is the same as the catalog. Set another path in the settings of Encore.");
